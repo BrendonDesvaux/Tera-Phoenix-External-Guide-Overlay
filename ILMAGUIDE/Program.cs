@@ -18,7 +18,7 @@ internal static class Program
         using var instance = new Mutex(true, @"Local\PhoenixHsdnOverlay-beta", out bool first);
         if (!first)
         {
-            MessageBox.Show("ILMAGUIDE est déjà ouvert.", "ILMAGUIDE");
+            MessageBox.Show("ILMAGUIDE is already running.", "ILMAGUIDE");
             return 2;
         }
         ApplicationConfiguration.Initialize();

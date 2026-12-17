@@ -6,8 +6,8 @@ internal sealed class Dashboard : Form
 {
     private readonly Label status = new() { AutoSize = true, MaximumSize = new(420, 0) };
     private readonly Label zone = new() { AutoSize = true, MaximumSize = new(420, 0) };
-    private readonly Button start = new() { Text = "Démarrer Guide", AutoSize = true };
-    private readonly Button stop = new() { Text = "Arrêter Guide", AutoSize = true, Enabled = false };
+    private readonly Button start = new() { Text = "Start Guide", AutoSize = true };
+    private readonly Button stop = new() { Text = "Stop Guide", AutoSize = true, Enabled = false };
     private readonly ComboBox locale = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly Queue<string> log = new();
     private readonly string config = Path.Combine(Program.Data, "settings.json");
@@ -69,8 +69,8 @@ internal sealed class Dashboard : Form
         var captionButtons = new FlowLayoutPanel { Dock = DockStyle.Right, Width = 84,
             FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Padding = new(0, 5, 5, 0),
             BackColor = Color.Transparent };
-        captionButtons.Controls.Add(CaptionButton("\u00d7", "Fermer", (_, _) => Close()));
-        captionButtons.Controls.Add(CaptionButton("\u2212", "R\u00e9duire", (_, _) => MinimizeToTray()));
+        captionButtons.Controls.Add(CaptionButton("\u00d7", "Close", (_, _) => Close()));
+        captionButtons.Controls.Add(CaptionButton("\u2212", "Minimize to notification area", (_, _) => MinimizeToTray()));
         header.Controls.Add(captionButtons);
         header.MouseDown += DragCaption;
         wordmark.MouseDown += DragCaption;
@@ -93,7 +93,7 @@ internal sealed class Dashboard : Form
         card.RowStyles.Add(new(SizeType.AutoSize));
         card.RowStyles.Add(new(SizeType.Percent, 100));
         card.RowStyles.Add(new(SizeType.AutoSize));
-        card.Controls.Add(new Label { Text = "DONJON", ForeColor = gold, AutoSize = true }, 0, 0);
+        card.Controls.Add(new Label { Text = "DUNGEON", ForeColor = gold, AutoSize = true }, 0, 0);
         zone.Font = new Font("Segoe UI Semibold", 18);
         zone.MaximumSize = Size.Empty;
         zone.Dock = DockStyle.Fill;
@@ -111,8 +111,8 @@ internal sealed class Dashboard : Form
         var tools = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
         tools.ColumnStyles.Add(new(SizeType.Percent, 48));
         tools.ColumnStyles.Add(new(SizeType.Percent, 52));
-        var settings = Section("Langue des donjons");
-        var tests = Section("Tests d’affichage");
+        var settings = Section("Dungeon names");
+        var tests = Section("Display tests");
         tools.Controls.Add(settings, 0, 0);
         tools.Controls.Add(tests, 1, 0);
         layout.Controls.Add(tools, 0, 2);
@@ -122,11 +122,11 @@ internal sealed class Dashboard : Form
         locale.BackColor = Color.FromArgb(31, 44, 58);
         locale.ForeColor = ForeColor;
         settings.Controls.Add(locale);
-        var export = new Button { Text = "Exporter le diagnostic" };
+        var export = new Button { Text = "Export diagnostics" };
         settings.Controls.Add(export);
         export.Click += (_, _) => Export();
-        var entryTest = new Button { Text = "Tester le bloc d’entrée" };
-        var centerTest = new Button { Text = "Tester le message central" };
+        var entryTest = new Button { Text = "Test dungeon banner" };
+        var centerTest = new Button { Text = "Test combat alert" };
         tests.Controls.Add(entryTest);
         tests.Controls.Add(centerTest);
 
@@ -159,7 +159,16 @@ internal sealed class Dashboard : Form
         stop.Click += (_, _) => active?.Cancel();
         Shown += (_, _) => StartSession();
         FormClosing += HandleClosing;
-        status.Text = "Prêt.";
+        status.Text = "Ready.";
+        trayMenu.Items.Add("Open ILMAGUIDE", null, (_, _) => RestoreFromTray());
+        trayMenu.Items.Add("Exit", null, (_, _) => Close());
+        tray.ContextMenuStrip = trayMenu;
+        tray.DoubleClick += (_, _) => RestoreFromTray();
+        Disposed += (_, _) =>
+        {
+            tray.Dispose();
+            trayMenu.Dispose();
+        };
     }
 
     private void MinimizeToTray()
@@ -216,7 +225,7 @@ internal sealed class Dashboard : Form
         var target = FindTeraWindow();
         if (target == 0)
         {
-            if (liveText == null) MessageBox.Show(this, "Ouvre TERA pour tester l\u2019affichage.");
+            if (liveText == null) MessageBox.Show(this, "Open TERA to test the overlay.");
             return;
         }
 
@@ -245,7 +254,7 @@ internal sealed class Dashboard : Form
             await writer.WriteLineAsync(JsonSerializer.Serialize(new { v = 1, type = "alert", streamId = key,
                 seq = 2, sessionId = key, zoneEpoch = 1, areaId = 9935, id = key,
                 category = entry ? "dungeon-present" : "warning",
-                text = liveText ?? (entry ? "TEST \u00b7 Zone charg\u00e9e\nGuide charg\u00e9" : "TEST \u00b7 In + Wave"),
+                text = liveText ?? (entry ? "TEST \u00b7 Zone loaded\nGuide loaded" : "TEST \u00b7 In + Wave"),
                 createdUtcMs = now, expiresUtcMs = now + 8000 }));
             await Task.Delay(TimeSpan.FromMilliseconds(8200), timeout.Token);
         }
@@ -291,10 +300,10 @@ internal sealed class Dashboard : Form
             {
                 hwnd = FindTeraWindow();
                 if (!WaitingForMirror(Program.MirrorListening(), hwnd != 0)) break;
-                status.Text = hwnd == 0 ? "En attente de la fenêtre TERA…" : "Miroir Phoenix indisponible. En attente…";
+                status.Text = hwnd == 0 ? "Waiting for TERA..." : "Waiting for the Phoenix mirror...";
                 await Task.Delay(TimeSpan.FromSeconds(2), cancel);
             }
-            status.Text = "Démarrage de l’overlay…";
+            status.Text = "Starting overlay...";
             var overlayReady = NewSignal();
             overlay = Program.Start("Overlay.exe", ["--pipe", key + "-ui", "--stop",
                 @"Local\" + key + "-overlay", "--target", hwnd.ToString("X")], line =>
@@ -304,7 +313,7 @@ internal sealed class Dashboard : Form
                 });
             await Ready(overlayReady, overlay, cancel);
 
-            status.Text = "Connexion au miroir Phoenix…";
+            status.Text = "Connecting to the Phoenix mirror...";
             var captureReady = NewSignal();
             consumer = Program.Start("Consumer.exe", [Program.FileAt("protocol.376012.map"), "--portable",
                 key + "-events", @"Local\" + key + "-capture"], line =>
@@ -324,24 +333,24 @@ internal sealed class Dashboard : Form
                 });
             await Ready(guideReady, guide, cancel);
 
-            if (zone.Text.Length == 0) status.Text = "Connecté. En attente d’un changement de zone…";
+            if (zone.Text.Length == 0) status.Text = "Connected. Waiting for a zone change...";
             Task acquireExit = consumer.WaitForExitAsync(cancel), guideExit = guide.WaitForExitAsync(cancel),
                 overlayExit = overlay.WaitForExitAsync(cancel);
             Task finished = await Task.WhenAny(acquireExit, guideExit, overlayExit);
             cancel.ThrowIfCancellationRequested();
-            string role = finished == acquireExit ? "Acquisition" : finished == guideExit ? "Guide" : "Overlay";
+            string role = finished == acquireExit ? "Capture" : finished == guideExit ? "Guide" : "Overlay";
             int code = finished == acquireExit ? consumer.ExitCode : finished == guideExit ? guide.ExitCode : overlay.ExitCode;
             Record(role + " exit " + code);
-            status.Text = role + " arrêté. Relance Guide après vérification.";
+            status.Text = role + " stopped. Check diagnostics before restarting.";
         }
         catch (OperationCanceledException) when (cancel.IsCancellationRequested)
         {
-            status.Text = "Guide arrêté.";
+            status.Text = "Guide stopped.";
         }
         catch (Exception ex)
         {
             Record("startup " + ex.GetType().Name);
-            status.Text = "Démarrage interrompu. Consulte le diagnostic.";
+            status.Text = "Startup stopped. See the diagnostics.";
         }
         finally
         {
@@ -421,12 +430,12 @@ internal sealed class Dashboard : Form
                     {
                         string guideState = line.Contains("\"status\":\"partial\"", StringComparison.Ordinal) ||
                             line.Contains("\"status\":\"available\"", StringComparison.Ordinal)
-                            ? "Guide charg\u00e9" : "Guide indisponible";
-                        _ = ShowZone($"{name}\nZone charg\u00e9e \u00b7 {guideState}");
+                            ? "Guide loaded" : "Guide unavailable";
+                        _ = ShowZone($"{name}\nZone loaded \u00b7 {guideState}");
                     }
                 }
-                status.Text = line.Contains("\"status\":\"partial\"", StringComparison.Ordinal) ? "Guide chargé (couverture partielle)." :
-                    line.Contains("\"status\":\"no-guide\"", StringComparison.Ordinal) ? "Connecté. Aucun guide pour cette zone." : "Guide chargé.";
+                status.Text = line.Contains("\"status\":\"partial\"", StringComparison.Ordinal) ? "Guide loaded (partial coverage)." :
+                    line.Contains("\"status\":\"no-guide\"", StringComparison.Ordinal) ? "Connected. No guide for this zone." : "Guide loaded.";
             });
         }
         catch (JsonException) { }
@@ -495,12 +504,12 @@ internal sealed class Dashboard : Form
 
     private void Export()
     {
-        using var picker = new SaveFileDialog { Filter = "Diagnostic texte (*.txt)|*.txt",
+        using var picker = new SaveFileDialog { Filter = "Text diagnostics (*.txt)|*.txt",
             FileName = "ILMAGUIDE-diagnostic.txt" };
         if (picker.ShowDialog(this) != DialogResult.OK) return;
         try { File.WriteAllLines(picker.FileName, log); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        { MessageBox.Show(this, "Écriture du diagnostic impossible."); }
+        { MessageBox.Show(this, "Could not save diagnostics."); }
     }
 
     private async void HandleClosing(object? sender, FormClosingEventArgs e)
