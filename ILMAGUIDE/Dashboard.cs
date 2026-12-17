@@ -23,7 +23,7 @@ internal sealed class Dashboard : Form
     internal Dashboard(string? trialReport)
     {
         this.trialReport = trialReport;
-        Text = "ILMAGUIDE · 0.1.6-beta";
+        Text = "ILMAGUIDE · 0.1.7-beta";
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = true;
         ClientSize = new(660, 426);
@@ -163,7 +163,10 @@ internal sealed class Dashboard : Form
         trayMenu.Items.Add("Open ILMAGUIDE", null, (_, _) => RestoreFromTray());
         trayMenu.Items.Add("Exit", null, (_, _) => Close());
         tray.ContextMenuStrip = trayMenu;
-        tray.DoubleClick += (_, _) => RestoreFromTray();
+        tray.MouseClick += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left) RestoreFromTray();
+        };
         Disposed += (_, _) =>
         {
             tray.Dispose();
@@ -180,8 +183,9 @@ internal sealed class Dashboard : Form
 
     private void RestoreFromTray()
     {
-        Show();
         WindowState = FormWindowState.Normal;
+        Show();
+        BringToFront();
         Activate();
         tray.Visible = false;
     }

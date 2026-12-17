@@ -29,8 +29,8 @@ A separately installed TERA Toolbox is not required.
 2. Launch TERA Phoenix normally. If TERA is already open, wait for the guide
    to report the current zone.
 3. Use **Start Guide** and **Stop Guide** to control the guide. The minimize
-   button sends ILMAGUIDE to the Windows notification area. Double-click its
-   icon or select **Open ILMAGUIDE** to restore the dashboard.
+   button sends ILMAGUIDE to the Windows notification area. Left-click its
+   icon to restore the dashboard. Right-click for **Open ILMAGUIDE** and **Exit**.
 4. Use **Test dungeon banner** and **Test combat alert** to check both display
    positions with sample messages.
 
