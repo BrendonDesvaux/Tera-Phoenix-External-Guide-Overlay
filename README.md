@@ -4,7 +4,26 @@ ILMAGUIDE is a Windows overlay for TERA Phoenix. It shows the current dungeon
 and guide status in the upper-right corner, with combat alerts in the center.
 It reads a local event stream and can run alongside ShinraMeter.
 
-## Using an existing local build
+## Install from source
+
+On Windows x64, install Git, Node.js and the .NET 8 SDK. Have a compatible
+TERA Phoenix installation with its ShinraMeter files present. Download the
+source archive from GitHub Releases and extract it, or clone this repository.
+Open PowerShell in the extracted or cloned repository and run:
+
+```powershell
+.\Install-ILMAGUIDE.ps1 -Phoenix 'G:\Phoenix\Phoenix-Launcher'
+```
+
+Replace the example path with your Phoenix launcher directory. The script
+downloads pinned versions of the JavaScript modules from their upstream
+repositories, verifies and copies the decoder files from your local Phoenix
+installation, then compiles and tests ILMAGUIDE. It installs to
+`%LOCALAPPDATA%/ILMAGUIDE` by default. Use `-Destination` to choose another
+directory, for example when testing a new build alongside an existing one.
+A separately installed TERA Toolbox is not required.
+
+## Run ILMAGUIDE
 
 1. Open `ILMAGUIDE.exe` from its complete local folder.
 2. Launch TERA Phoenix normally. If TERA is already open, wait for the guide
@@ -27,18 +46,17 @@ Dungeon names follow the selected language when localized data is available.
 | `Consumer/` | C# sources for the event reader and decoder tests |
 | `Overlay/` | C# sources for the overlay window and its tests |
 
-The dashboard builds on Windows with the .NET 8 SDK or a compatible later SDK.
+The dashboard also builds independently of the downloader.
 
 ```powershell
 dotnet build .\ILMAGUIDE\ILMAGUIDE.csproj -c Release
 ```
 
-This repository contains recovered source files. A complete portable build also
-requires the Consumer and Overlay build projects and compatible local Phoenix
-and Guide components. The command above builds the dashboard only.
+This repository contains recovered source files. The command above builds the
+dashboard only. Use `Install-ILMAGUIDE.ps1` to assemble the working application.
 
 ## Downloads
 
-The full portable bundle is not distributed from this repository. It includes
-third-party components for which the project does not have redistribution
-permission.
+Releases contain installable source. The installer assembles the application
+on your machine using supported local Phoenix files and pinned upstream
+dependencies. The assembled bundle is for local use.

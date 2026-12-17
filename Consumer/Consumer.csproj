@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Tera.Core" HintPath="$(LocalDecoder)/Tera.Core.dll" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(LocalDecoder)/Newtonsoft.Json.dll" />
+  </ItemGroup>
+</Project>
