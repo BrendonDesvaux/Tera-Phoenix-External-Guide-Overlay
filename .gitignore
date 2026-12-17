@@ -1,0 +1,51 @@
+# .NET build outputs and IDE state
+**/[Bb]in/
+**/[Oo]bj/
+.vs/
+.idea/
+.vscode/
+TestResults/
+*.user
+*.suo
+*.rsuser
+*.userosscache
+*.sln.docstates
+
+# Local dependencies and portable builds
+node_modules/
+packages/
+.nuget/
+artifacts/
+dist/
+publish/
+*.dll
+*.exe
+*.pdb
+*.nupkg
+*.snupkg
+*.msi
+*.zip
+*.rar
+*.7z
+
+# User settings, credentials and diagnostics
+.env
+.env.*
+!.env.example
+settings.json
+secrets.json
+*.pfx
+*.p12
+*.log
+*-diagnostic.txt
+*.ndjson
+*.ndjson.*
+*.etl
+*.dmp
+*.partial
+*.finish
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
